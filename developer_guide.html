@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Guide — AI Agent Orchestration Platform</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #4f6ef7;
+      --accent-dim: #1c2a6e;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --purple: #bc8cff;
+      --cyan: #39c5cf;
+      --orange: #e3b341;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Layout */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 20px 8px;
+    }
+    .nav-group { margin-bottom: 8px; }
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 8px 20px 4px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .nav-item {
+      display: block;
+      padding: 5px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .15s, background .15s;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .nav-item.active { color: var(--accent); font-weight: 500; }
+
+    .content { flex: 1; max-width: 900px; padding: 48px 40px; }
+    .content-inner { max-width: 800px; }
+
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+    h2 { font-size: 22px; font-weight: 600; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    h3 { font-size: 17px; font-weight: 600; margin: 24px 0 8px; color: var(--purple); }
+    h4 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; color: var(--cyan); }
+    p { margin-bottom: 12px; color: #cdd9e5; }
+    ul, ol { padding-left: 20px; margin-bottom: 12px; color: #cdd9e5; }
+    li { margin-bottom: 4px; }
+    strong { color: var(--text); font-weight: 600; }
+
+    /* Code */
+    code {
+      background: rgba(110,118,129,.2);
+      border: 1px solid rgba(110,118,129,.2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      color: var(--orange);
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      margin: 12px 0 20px;
+      font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    pre code { background: none; border: none; padding: 0; color: #e6edf3; font-size: inherit; }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm { color: #8b949e; font-style: italic; }
+    .cl { color: #ffa657; }
+    .num { color: #79c0ff; }
+
+    /* Callouts */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-dim);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+    .callout.green { border-color: var(--green); background: rgba(63,185,80,.08); }
+    .callout.yellow { border-color: var(--yellow); background: rgba(210,153,34,.08); }
+    .callout.red { border-color: var(--red); background: rgba(248,81,73,.08); }
+    .callout-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+    .callout.green .callout-title { color: var(--green); }
+    .callout.yellow .callout-title { color: var(--yellow); }
+    .callout .callout-title { color: var(--accent); }
+
+    /* File cards */
+    .file-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .file-card-header {
+      background: var(--surface);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .file-card-path {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 13px;
+      color: var(--orange);
+      flex: 1;
+    }
+    .file-card-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .tag-core { background: rgba(79,110,247,.2); color: var(--accent); }
+    .tag-model { background: rgba(63,185,80,.15); color: var(--green); }
+    .tag-api { background: rgba(188,140,255,.15); color: var(--purple); }
+    .tag-runtime { background: rgba(255,166,87,.15); color: var(--orange); }
+    .tag-channel { background: rgba(57,197,207,.15); color: var(--cyan); }
+    .tag-test { background: rgba(248,81,73,.15); color: var(--red); }
+    .tag-frontend { background: rgba(210,153,34,.15); color: var(--yellow); }
+    .tag-config { background: rgba(139,148,158,.2); color: var(--muted); }
+    .file-card-body { padding: 14px 16px; font-size: 14px; color: #cdd9e5; }
+    .file-card-body p:last-child { margin-bottom: 0; }
+
+    /* Architecture diagram */
+    .arch-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #cdd9e5;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .arch-react { color: #61dafb; }
+    .arch-fast  { color: #009688; }
+    .arch-lg    { color: #ffa657; }
+    .arch-tg    { color: #39c5cf; }
+    .arch-db    { color: #3fb950; }
+
+    /* Flow diagram */
+    .flow { margin: 20px 0; }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .flow-num {
+      width: 28px; height: 28px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .flow-text { flex: 1; }
+    .flow-arrow {
+      padding-left: 42px;
+      color: var(--border);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th { background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--border); }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* Hero */
+    .hero { margin-bottom: 40px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-dim); border: 1px solid var(--accent);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .hero-desc { font-size: 17px; color: var(--muted); max-width: 640px; line-height: 1.7; }
+
+    .section-id { color: transparent; display: block; margin-top: -80px; padding-top: 80px; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-title">Developer Guide</div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Overview</div>
+      <a class="nav-item" href="#overview">What is this?</a>
+      <a class="nav-item" href="#architecture">Architecture</a>
+      <a class="nav-item" href="#startup">How it starts</a>
+      <a class="nav-item" href="#data-flow">Request data flow</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Backend</div>
+      <a class="nav-item" href="#backend-core">Core layer</a>
+      <a class="nav-item" href="#backend-models">ORM models</a>
+      <a class="nav-item" href="#backend-runtime">LangGraph runtime</a>
+      <a class="nav-item" href="#backend-api">API routes</a>
+      <a class="nav-item" href="#backend-channels">Channels</a>
+      <a class="nav-item" href="#backend-tests">Tests</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Frontend</div>
+      <a class="nav-item" href="#frontend-config">Config files</a>
+      <a class="nav-item" href="#frontend-types">Types &amp; API</a>
+      <a class="nav-item" href="#frontend-store">Zustand store</a>
+      <a class="nav-item" href="#frontend-components">Components</a>
+      <a class="nav-item" href="#frontend-pages">Pages</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Dev-ops / Root</div>
+      <a class="nav-item" href="#setup">setup.sh</a>
+      <a class="nav-item" href="#env">Environment</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Interviews</div>
+      <a class="nav-item" href="#design-decisions">Design decisions</a>
+      <a class="nav-item" href="#tradeoffs">Tradeoffs</a>
+      <a class="nav-item" href="#extend">How to extend</a>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <main class="content">
+    <div class="content-inner">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-badge">&#x2b50; Hiring Challenge — Mitt Arv / Yuno AI</div>
+        <h1>AI Agent Orchestration Platform</h1>
+        <p class="hero-desc">
+          A full-stack platform for creating, configuring, and running collaborative AI agents.
+          Agents are wired together in visual workflows powered by LangGraph, monitored in real time via WebSockets,
+          and reachable through Telegram.
+        </p>
+      </div>
+
+      <!-- ===== OVERVIEW ===== -->
+      <span id="overview" class="section-id"></span>
+      <h2>What is this project?</h2>
+      <p>
+        Think of this as a <strong>mini-Zapier for AI agents</strong>. Users can:
+      </p>
+      <ol>
+        <li>Create agents with custom personality, tools, memory, and guardrails</li>
+        <li>Wire agents together in a visual workflow graph</li>
+        <li>Run the workflow with a single input and watch agents collaborate in real time</li>
+        <li>Talk to an agent directly over Telegram</li>
+      </ol>
+      <p>
+        Under the hood, each workflow is compiled into a <strong>LangGraph <code>StateGraph</code></strong>
+        at execution time. Each node in the graph is an agent that can call tools, pass results forward, or
+        conditionally route to different agents based on what it produced.
+      </p>
+
+      <!-- ===== ARCHITECTURE ===== -->
+      <span id="architecture" class="section-id"></span>
+      <h2>System Architecture</h2>
+
+      <div class="arch-diagram"><span class="arch-react">┌──────────────────────────────────────────────────────────────────┐
+│               React Frontend  (Vite · port 5173)                  │
+│  ┌──────────┐  ┌─────────────────────┐  ┌──────────┐  ┌───────┐  │
+│  │  Agents  │  │  Workflow Builder   │  │ Monitor  │  │  Chan │  │
+│  │   CRUD   │  │  (React Flow graph) │  │ (WS log) │  │  nels │  │
+│  └──────────┘  └─────────────────────┘  └──────────┘  └───────┘  │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │ REST (Axios)   │ WebSocket</span>
+<span class="arch-fast">┌─────────────────────────┴────────────────────────────────────────┐
+│                FastAPI Backend  (Uvicorn · port 8000)             │
+│  ┌───────────────────────────────────────────────────────────┐   │
+│  │                    LangGraph Runtime                       │   │</span>
+<span class="arch-lg">│  │   WorkflowExecutor.run()  →  build_graph()  →  compile()  │   │
+│  │   ┌───────────┐  ┌───────────┐  ┌───────────────────┐    │   │
+│  │   │  Agent₁   │→ │  Agent₂   │→ │  Agent N  (END)   │    │   │
+│  │   │ LLM+tools │  │ LLM+tools │  │  LLM+tools        │    │   │
+│  │   └───────────┘  └───────────┘  └───────────────────┘    │   │</span>
+<span class="arch-fast">│  └───────────────────────────────────────────────────────────┘   │
+│  ┌─────────────────┐  ┌───────────────────┐  ┌───────────────┐  │</span>
+<span class="arch-tg">│  │  Telegram Bot   │</span><span class="arch-fast">  │ WebSocket EventBus│  │ APScheduler   │  │
+│  │  (polling task) │  │ (ConnectionMgr)   │  │ (cron jobs)   │  │
+│  └─────────────────┘  └───────────────────┘  └───────────────┘  │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │</span>
+<span class="arch-db">┌─────────────────────────┴────────────────────────────────────────┐
+│              SQLite Database  (data/platform.db)                  │
+│   agents · workflows · executions · execution_logs · agent_memory │
+└──────────────────────────────────────────────────────────────────┘</span></div>
+
+      <!-- ===== STARTUP ===== -->
+      <span id="startup" class="section-id"></span>
+      <h2>How the application starts</h2>
+      <p>
+        The entry point for everything is <code>setup.sh</code>. Here's what happens step by step:
+      </p>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-text">
+            <strong>setup.sh</strong> creates a Python virtualenv, installs <code>requirements.txt</code>,
+            runs <code>npm install</code> in the frontend, then launches both servers in the background.
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-text">
+            <strong>Uvicorn</strong> starts and loads <code>app/main.py</code>.
+            FastAPI's <code>lifespan</code> context manager fires:
+            <ul style="margin-top:6px">
+              <li><code>init_db()</code> — creates all SQLAlchemy tables if they don't exist</li>
+              <li><code>seed_templates()</code> — inserts the 2 pre-built workflow templates (idempotent)</li>
+              <li><code>start_telegram_bot()</code> — starts Telegram polling as an <code>asyncio.Task</code> if <code>TELEGRAM_BOT_TOKEN</code> is set</li>
+            </ul>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-text">
+            <strong>Vite</strong> starts the React dev server. The frontend proxies <code>/api/*</code>
+            and <code>/ws/*</code> to the backend at <code>localhost:8000</code>.
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-text">
+            React renders <code>App.tsx</code> → <code>Layout.tsx</code>. The Layout opens a
+            <strong>WebSocket connection</strong> to <code>ws://localhost:8000/ws/monitor</code>
+            and keeps it alive with a 20-second ping. Incoming events are routed through
+            the Zustand store.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DATA FLOW ===== -->
+      <span id="data-flow" class="section-id"></span>
+      <h2>Request data flow — "Run a workflow"</h2>
+      <p>
+        Tracing a single "run" button click all the way through the system:
+      </p>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-text">
+            User fills in an input and clicks <strong>Run</strong> on the Monitor page.
+            <code>executionsApi.trigger(workflowId, inputText)</code> sends
+            <code>POST /api/executions/</code>.
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-text">
+            <strong>executions.py (API route)</strong> loads the Workflow and its Agents from SQLite,
+            creates an <code>Execution</code> record with <code>status = "pending"</code>,
+            schedules <code>_run_in_background()</code> as a FastAPI <code>BackgroundTask</code>,
+            and immediately returns the execution record (HTTP 202).
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-text">
+            <strong>_run_in_background()</strong> sets status to <code>"running"</code>,
+            then calls <code>executor.run()</code> — the LangGraph executor.
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-text">
+            <strong>executor.py</strong> calls <code>build_graph()</code> which:
+            <ul style="margin-top:6px">
+              <li>Creates a LangGraph <code>StateGraph[WorkflowState]</code></li>
+              <li>For each workflow node, calls <code>make_agent_node()</code> to create an async node function</li>
+              <li>Adds edges with conditional routing</li>
+              <li>Compiles the graph into an executable <code>CompiledGraph</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <div class="flow-text">
+            <strong>Each agent node</strong> runs its inner loop:
+            calls the LLM, checks for tool calls, runs tools via LangGraph's
+            <code>ToolNode</code>, loops until the LLM produces a final answer.
+            After each LLM call, <code>_emit()</code> writes a log to SQLite
+            <em>and</em> broadcasts a WebSocket event.
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">6</div>
+          <div class="flow-text">
+            The React Monitor page receives WebSocket events in real time.
+            The Zustand store appends them to <code>liveLogs</code>.
+            The log panel re-renders and auto-scrolls.
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-num">7</div>
+          <div class="flow-text">
+            When the graph finishes, <code>executor.run()</code> emits
+            <code>execution_completed</code> over WebSocket, the background task writes
+            <code>status = "completed"</code> and the final output to SQLite.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== BACKEND CORE ===== -->
+      <span id="backend-core" class="section-id"></span>
+      <h2>Backend — Core layer</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/main.py</span>
+          <span class="file-card-tag tag-core">Entry point</span>
+        </div>
+        <div class="file-card-body">
+          <p>The FastAPI application. Does three things:</p>
+          <ul>
+            <li>Defines the <code>lifespan</code> async context manager — runs startup (DB init, seeding, Telegram) and shutdown (cleanup)</li>
+            <li>Registers all API routers under <code>/api</code></li>
+            <li>Exposes the <code>GET /api/health</code> endpoint and the <code>WS /ws/monitor</code> WebSocket endpoint</li>
+          </ul>
+          <p><strong>Why a lifespan?</strong> FastAPI's lifespan replaces the old <code>@app.on_event("startup")</code> pattern. It's a context manager, so setup and teardown are colocated — easier to read and test.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/core/config.py</span>
+          <span class="file-card-tag tag-config">Config</span>
+        </div>
+        <div class="file-card-body">
+          <p>Pydantic <code>BaseSettings</code> class. Reads from environment variables and the <code>.env</code> file automatically. Cached with <code>@lru_cache</code> so it's loaded only once.</p>
+          <p>All other modules import <code>get_settings()</code> — never read <code>os.environ</code> directly. This makes testing easy: override the settings object rather than mocking environment variables.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/core/database.py</span>
+          <span class="file-card-tag tag-core">Database</span>
+        </div>
+        <div class="file-card-body">
+          <p>Sets up SQLAlchemy with the <strong>async engine</strong> (<code>aiosqlite</code> driver) and an async session factory (<code>AsyncSessionLocal</code>).</p>
+          <p><code>get_db()</code> is a FastAPI dependency — yields an <code>AsyncSession</code> per request, then closes it. Every API route uses <code>Depends(get_db)</code> to get a database session injected.</p>
+          <p><code>init_db()</code> runs <code>Base.metadata.create_all</code> — creates all tables defined via <code>Base</code> if they don't exist. Called once at startup.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/core/events.py</span>
+          <span class="file-card-tag tag-core">WebSocket</span>
+        </div>
+        <div class="file-card-body">
+          <p>A simple in-memory <strong>WebSocket connection manager</strong>. Maintains a list of connected WebSocket clients. The <code>broadcast()</code> method sends a JSON payload to all connected clients, skipping any dead connections.</p>
+          <p><code>emit(event_type, data)</code> wraps <code>broadcast</code> into a typed message format: <code>{"type": "agent_message", "data": {...}}</code>. This is the only way the backend talks to the frontend in real time.</p>
+          <p>A single shared <code>manager</code> instance is imported by the executor, so events flow from deep inside LangGraph all the way to the browser.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/core/seed.py</span>
+          <span class="file-card-tag tag-core">Seeder</span>
+        </div>
+        <div class="file-card-body">
+          <p>Creates the 2 pre-built workflow templates on first launch. Checks for existing templates first — completely <strong>idempotent</strong>. Safe to call on every startup.</p>
+          <p>Templates 1 and 2 each create real <code>Agent</code> and <code>Workflow</code> ORM objects. The agents use <code>gpt-4o-mini</code> by default to keep costs low.</p>
+        </div>
+      </div>
+
+      <!-- ===== MODELS ===== -->
+      <span id="backend-models" class="section-id"></span>
+      <h2>Backend — ORM Models</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/models/agent.py</span>
+          <span class="file-card-tag tag-model">Model</span>
+        </div>
+        <div class="file-card-body">
+          <p>The <code>Agent</code> table. Key design decisions:</p>
+          <ul>
+            <li><code>tools</code>, <code>skills</code>, <code>guardrails</code> are stored as <strong>JSON columns</strong> — they're variable-structure data that doesn't need querying. No separate join tables.</li>
+            <li>Schedule config (<code>schedule_cron</code>, <code>schedule_input</code>) lives on the agent itself. An agent is its own unit of scheduling.</li>
+            <li><code>channel</code> is a string (<code>"none"</code>, <code>"telegram"</code>, etc.) — no foreign key. The channel handler does a lookup by this value.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/models/workflow.py</span>
+          <span class="file-card-tag tag-model">Model</span>
+        </div>
+        <div class="file-card-body">
+          <p>The <code>Workflow</code> table. <code>nodes</code> and <code>edges</code> are stored as <strong>JSON arrays</strong> — they mirror React Flow's node/edge format exactly. This means the frontend can consume them directly without transformation.</p>
+          <p>Node format: <code>{"id": "n1", "agent_id": "...", "position": {x, y}, "data": {label}}</code><br>
+          Edge format: <code>{"id": "e1", "source": "n1", "target": "n2", "condition": "always", "label": ""}</code></p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/models/execution.py</span>
+          <span class="file-card-tag tag-model">Model</span>
+        </div>
+        <div class="file-card-body">
+          <p>Three tables in one file:</p>
+          <ul>
+            <li><strong>Execution</strong> — one row per workflow run. Records status, trigger (manual / telegram / schedule), input, output, token count, cost estimate.</li>
+            <li><strong>ExecutionLog</strong> — one row per agent event (thought, tool call, tool result, message, error). Linked to an Execution by <code>execution_id</code>. This is what the Monitor page shows.</li>
+            <li><strong>AgentMemory</strong> — stores per-agent conversation history (a JSON array of <code>{role, content}</code> objects). The memory window is enforced on write.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== RUNTIME ===== -->
+      <span id="backend-runtime" class="section-id"></span>
+      <h2>Backend — LangGraph Runtime</h2>
+
+      <div class="callout green">
+        <div class="callout-title">Core of the system</div>
+        This is the most technically interesting part of the project. Understanding how <code>executor.py</code>
+        dynamically compiles a user-defined workflow into a running LangGraph graph is the key thing to explain in the interview.
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/runtime/executor.py</span>
+          <span class="file-card-tag tag-runtime">LangGraph</span>
+        </div>
+        <div class="file-card-body">
+          <p><strong>WorkflowState</strong> — a TypedDict that is the shared state passed between all nodes in the graph:</p>
+          <pre><code><span class="kw">class</span> <span class="cl">WorkflowState</span>(TypedDict):
+    messages: list[BaseMessage]         <span class="cm"># full conversation so far</span>
+    execution_id: str                    <span class="cm"># for logging</span>
+    current_node: str                    <span class="cm"># last node that ran</span>
+    intermediate_results: dict[str,str]  <span class="cm"># node_id → output</span>
+    iteration: int                       <span class="cm"># for max-iteration guard</span>
+    error: str | None                    <span class="cm"># for conditional routing</span></code></pre>
+
+          <p><strong>make_agent_node(agent_cfg, ...)</strong> — factory that returns an async function. Each node:</p>
+          <ol>
+            <li>Builds the LLM from the agent's provider/model config</li>
+            <li>Binds tools to the LLM with <code>llm.bind_tools(tools)</code></li>
+            <li>Runs an inner agentic loop: call LLM → if tool_calls → run ToolNode → loop; else return final response</li>
+            <li>Emits a WebSocket event and writes a DB log after each step</li>
+          </ol>
+
+          <p><strong>build_graph(workflow, agents_by_id, ...)</strong> — compiles the user's workflow JSON into a <code>StateGraph</code>:</p>
+          <ol>
+            <li>Adds a node for each workflow node</li>
+            <li>Sets the entry point to the first node</li>
+            <li>For each outgoing edge set: if one unconditional edge → <code>add_edge</code>; if multiple/conditional → <code>add_conditional_edges</code> with a router function</li>
+            <li>Terminal nodes (no outgoing edges) get <code>add_edge(node, END)</code></li>
+            <li>Returns <code>graph.compile()</code></li>
+          </ol>
+
+          <p><strong>WorkflowExecutor.run()</strong> — creates the initial state dict and calls <code>compiled.ainvoke()</code>. Returns the last AI message as the final output.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/runtime/tools.py</span>
+          <span class="file-card-tag tag-runtime">Tools</span>
+        </div>
+        <div class="file-card-body">
+          <p>Six built-in tools, each decorated with LangChain's <code>@tool</code> decorator which generates a JSON schema that the LLM uses for function calling:</p>
+          <table>
+            <tr><th>Tool</th><th>What it does</th></tr>
+            <tr><td><code>web_search</code></td><td>DuckDuckGo search via <code>duckduckgo-search</code> — free, no API key</td></tr>
+            <tr><td><code>calculator</code></td><td><code>eval()</code> in a sandboxed namespace with math functions only</td></tr>
+            <tr><td><code>get_current_datetime</code></td><td>UTC timestamp</td></tr>
+            <tr><td><code>http_get</code></td><td>HTTP GET via httpx — lets agents call external APIs</td></tr>
+            <tr><td><code>read_file</code></td><td>Reads from <code>data/agent_files/</code> — path-traversal safe</td></tr>
+            <tr><td><code>write_file</code></td><td>Writes to <code>data/agent_files/</code></td></tr>
+          </table>
+          <p><code>TOOL_REGISTRY</code> is a dict mapping names to tool objects. <code>get_tools_for_agent(names)</code> resolves the agent's tool list to actual tool objects.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/runtime/memory.py</span>
+          <span class="file-card-tag tag-runtime">Memory</span>
+        </div>
+        <div class="file-card-body">
+          <p>Three async functions: <code>load_history</code>, <code>save_history</code>, <code>append_turn</code>. Agent memory is a JSON array of <code>{role, content}</code> pairs in <code>AgentMemory.history</code>. <code>append_turn</code> enforces the sliding window by keeping only the last N entries.</p>
+        </div>
+      </div>
+
+      <!-- ===== API ROUTES ===== -->
+      <span id="backend-api" class="section-id"></span>
+      <h2>Backend — API Routes</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/api/agents.py</span>
+          <span class="file-card-tag tag-api">Router</span>
+        </div>
+        <div class="file-card-body">
+          <p>Standard CRUD for agents: <code>GET /agents/</code>, <code>POST /agents/</code>, <code>GET /agents/{id}</code>, <code>PUT /agents/{id}</code>, <code>DELETE /agents/{id}</code>.</p>
+          <p>Also exposes <code>GET /agents/tools</code> so the frontend can show available tools without hardcoding them.</p>
+          <p>Pydantic schemas (<code>AgentCreate</code>, <code>AgentUpdate</code>, <code>AgentResponse</code>) live in this file — keeps the model (SQLAlchemy) separate from the API contract (Pydantic).</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/api/workflows.py</span>
+          <span class="file-card-tag tag-api">Router</span>
+        </div>
+        <div class="file-card-body">
+          <p>CRUD for workflows + a <code>GET /workflows/templates</code> endpoint that returns all rows where <code>is_template = true</code>. Templates are seeded at startup and never modified by the user.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/api/executions.py</span>
+          <span class="file-card-tag tag-api">Router</span>
+        </div>
+        <div class="file-card-body">
+          <p><code>POST /executions/</code> — creates an execution record and schedules a <strong>FastAPI BackgroundTask</strong>. The HTTP response comes back immediately (202 Accepted) with the new execution ID. The actual LangGraph run happens async after the response is sent.</p>
+          <p>This is key for UX: the frontend gets an ID it can use to track the execution, and the WebSocket delivers live updates — the user never sits on a blocked request.</p>
+          <p><code>GET /executions/{id}/logs</code> — returns all <code>ExecutionLog</code> rows for a given execution. Used when selecting a past execution in the Monitor page.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/api/channels.py</span>
+          <span class="file-card-tag tag-api">Router</span>
+        </div>
+        <div class="file-card-body">
+          <p>Two endpoints: <code>GET /channels/status</code> (shows which channels are configured and which agent is linked) and <code>GET /channels/telegram/info</code> (setup instructions). Purely informational — channel config is done by editing the agent's <code>channel</code> field.</p>
+        </div>
+      </div>
+
+      <!-- ===== CHANNELS ===== -->
+      <span id="backend-channels" class="section-id"></span>
+      <h2>Backend — Channels</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/app/channels/telegram_bot.py</span>
+          <span class="file-card-tag tag-channel">Telegram</span>
+        </div>
+        <div class="file-card-body">
+          <p>Uses <code>python-telegram-bot</code> v21 in <strong>polling mode</strong> — no webhook, no public URL needed. The bot runs as an <code>asyncio.Task</code> inside the FastAPI process.</p>
+          <p>Message handling flow:</p>
+          <ol>
+            <li>User sends a message to the bot</li>
+            <li><code>handle_message()</code> fires — sends an "Processing…" reply immediately for UX</li>
+            <li>Opens an <code>AsyncSessionLocal</code> context (own DB session, not the request's)</li>
+            <li>Finds the first agent with <code>channel == "telegram"</code></li>
+            <li>Finds a workflow that starts with that agent (or creates a single-node wrapper)</li>
+            <li>Creates an Execution record with <code>trigger = "telegram"</code></li>
+            <li>Calls <code>executor.run()</code> — same executor as manual runs</li>
+            <li>Splits the response at 4000 chars and sends each chunk back to the user</li>
+          </ol>
+          <p><code>start_telegram_bot()</code> and <code>stop_telegram_bot()</code> are called from the FastAPI lifespan.</p>
+        </div>
+      </div>
+
+      <!-- ===== TESTS ===== -->
+      <span id="backend-tests" class="section-id"></span>
+      <h2>Backend — Tests</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/tests/test_agents.py</span>
+          <span class="file-card-tag tag-test">Tests</span>
+        </div>
+        <div class="file-card-body">
+          <p>Tests agent CRUD using <strong>pytest-asyncio</strong> + <strong>httpx AsyncClient</strong> + an <strong>in-memory SQLite database</strong>. The FastAPI dependency override (<code>app.dependency_overrides[get_db]</code>) swaps the real DB session for a test session — no mocking, real SQL runs.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">backend/tests/test_execution.py</span>
+          <span class="file-card-tag tag-test">Tests</span>
+        </div>
+        <div class="file-card-body">
+          <p>Tests execution triggering with <code>unittest.mock.AsyncMock</code> patching out the actual background run. Also unit-tests the calculator and datetime tools directly — no LLM calls needed.</p>
+        </div>
+      </div>
+
+      <!-- ===== FRONTEND CONFIG ===== -->
+      <span id="frontend-config" class="section-id"></span>
+      <h2>Frontend — Config files</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/vite.config.ts</span>
+          <span class="file-card-tag tag-config">Vite</span>
+        </div>
+        <div class="file-card-body">
+          <p>Two proxy rules: <code>/api</code> → HTTP backend, <code>/ws</code> → WebSocket backend. This means in development, the frontend app at port 5173 can call <code>/api/agents/</code> without specifying the full backend URL — Vite transparently forwards it.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/tailwind.config.js</span>
+          <span class="file-card-tag tag-config">Tailwind</span>
+        </div>
+        <div class="file-card-body">
+          <p>Extends the default palette with a <code>brand</code> color scale (blue-indigo tones). All component styles use these brand colors for consistency. The dark background (<code>gray-950</code>) is Tailwind's darkest gray.</p>
+        </div>
+      </div>
+
+      <!-- ===== FRONTEND TYPES & API ===== -->
+      <span id="frontend-types" class="section-id"></span>
+      <h2>Frontend — Types &amp; API client</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/types/index.ts</span>
+          <span class="file-card-tag tag-frontend">Types</span>
+        </div>
+        <div class="file-card-body">
+          <p>TypeScript interfaces that mirror the Pydantic response schemas exactly. These are the single source of truth for data shapes across all components. Having these as centralized interfaces means if the backend schema changes, TypeScript will show errors everywhere that needs updating.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/api/client.ts</span>
+          <span class="file-card-tag tag-frontend">API</span>
+        </div>
+        <div class="file-card-body">
+          <p>A thin Axios wrapper organized into four namespaced objects: <code>agentsApi</code>, <code>workflowsApi</code>, <code>executionsApi</code>, <code>channelsApi</code>. Every method returns a typed promise. Pages and components call these directly — no manual URL construction anywhere.</p>
+        </div>
+      </div>
+
+      <!-- ===== FRONTEND STORE ===== -->
+      <span id="frontend-store" class="section-id"></span>
+      <h2>Frontend — Zustand Store</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/store/index.ts</span>
+          <span class="file-card-tag tag-frontend">State</span>
+        </div>
+        <div class="file-card-body">
+          <p>Central application state. Key pieces:</p>
+          <ul>
+            <li><code>agents</code>, <code>workflows</code>, <code>executions</code> — loaded from the API on demand</li>
+            <li><code>liveLogs</code> — an array of real-time events from the WebSocket (capped at 500 to prevent memory growth)</li>
+            <li><code>activeExecutionId</code> — which execution the Monitor page is currently watching</li>
+            <li><code>wsConnected</code> — drives the status dot in the sidebar</li>
+          </ul>
+          <p><code>handleWsEvent(event)</code> is called by <code>Layout.tsx</code> on every WebSocket message. It dispatches to the right store update based on event type. Keeping this in one place means the WebSocket logic doesn't leak into individual components.</p>
+        </div>
+      </div>
+
+      <!-- ===== FRONTEND COMPONENTS ===== -->
+      <span id="frontend-components" class="section-id"></span>
+      <h2>Frontend — Components</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/components/Layout.tsx</span>
+          <span class="file-card-tag tag-frontend">Layout</span>
+        </div>
+        <div class="file-card-body">
+          <p>The persistent shell of the app. Contains the sidebar navigation and the <code>&lt;Outlet /&gt;</code> where page content renders. Also owns the <strong>WebSocket connection lifecycle</strong>: connects on mount, reconnects on disconnect (3-second backoff), pings every 20 seconds to keep the connection alive through idle firewalls.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/components/AgentForm.tsx</span>
+          <span class="file-card-tag tag-frontend">Form</span>
+        </div>
+        <div class="file-card-body">
+          <p>A full-featured modal form for creating and editing agents. Loads available tools from <code>GET /api/agents/tools</code> on mount so the tool list is always in sync with the backend. Provider selection updates the model dropdown automatically. Handles both create and edit with the same component — passed an <code>agent</code> prop if editing.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/components/WorkflowCanvas.tsx</span>
+          <span class="file-card-tag tag-frontend">React Flow</span>
+        </div>
+        <div class="file-card-body">
+          <p>The visual workflow builder. Uses <code>@xyflow/react</code> (React Flow v12). Key behaviors:</p>
+          <ul>
+            <li><strong>Node creation</strong>: "Add Agent" button opens a picker panel; clicking an agent adds it as a node at an auto-incremented x position</li>
+            <li><strong>Edge creation</strong>: drag from one node's handle to another — default condition is <code>always</code></li>
+            <li><strong>Edge condition editing</strong>: click an edge to open a condition picker at the bottom of the canvas; changing the condition updates the edge label and animated state</li>
+            <li><strong>Save</strong>: converts React Flow's internal node/edge format back to the backend's workflow JSON format and calls <code>onSave</code></li>
+            <li><strong>Delete</strong>: Backspace key removes selected nodes or edges (React Flow built-in)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== FRONTEND PAGES ===== -->
+      <span id="frontend-pages" class="section-id"></span>
+      <h2>Frontend — Pages</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/pages/Agents.tsx</span>
+          <span class="file-card-tag tag-frontend">Page</span>
+        </div>
+        <div class="file-card-body">
+          <p>Agent management page. Renders a grid of agent cards. Each card shows the agent's name, role, system prompt preview, model, tools count, channel badge, and schedule indicator. The edit/delete buttons appear on hover. Creates/edits agents via <code>AgentForm</code> modal.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/pages/Workflows.tsx</span>
+          <span class="file-card-tag tag-frontend">Page</span>
+        </div>
+        <div class="file-card-body">
+          <p>Two views in one component: a <strong>list view</strong> (workflow cards + templates grid) and a <strong>builder view</strong> (full-screen React Flow canvas). Clicking a workflow card or using a template switches to the builder. "Save" in the builder calls the backend <code>PUT /workflows/{id}</code> with the current node/edge state.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/pages/Monitor.tsx</span>
+          <span class="file-card-tag tag-frontend">Page</span>
+        </div>
+        <div class="file-card-body">
+          <p>The live execution dashboard. Left panel: workflow selector + input textarea + Run button + execution history list. Right panel: streaming log console (auto-scrolling) + final output box.</p>
+          <p>When a past execution is selected from the history list, it loads the stored logs from <code>GET /executions/{id}/logs</code>. When a new execution is running, it shows live WebSocket events. The <code>displayLogs</code> variable merges both seamlessly.</p>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">frontend/src/pages/Channels.tsx</span>
+          <span class="file-card-tag tag-frontend">Page</span>
+        </div>
+        <div class="file-card-body">
+          <p>Channel status overview. Shows configured/unconfigured state for Telegram, Slack, WhatsApp. Includes a step-by-step Telegram setup guide that changes to a success message once the bot token is detected. Slack and WhatsApp are shown as "coming soon" — placeholders for extensibility.</p>
+        </div>
+      </div>
+
+      <!-- ===== SETUP ===== -->
+      <span id="setup" class="section-id"></span>
+      <h2>setup.sh — Single-command launch</h2>
+
+      <div class="file-card">
+        <div class="file-card-header">
+          <span class="file-card-path">setup.sh</span>
+          <span class="file-card-tag tag-config">Shell</span>
+        </div>
+        <div class="file-card-body">
+          <p>Does everything in one run:</p>
+          <ol>
+            <li>Checks <code>python3</code> (≥3.11) and <code>node</code>/<code>npm</code> are installed</li>
+            <li>Copies <code>.env.example</code> → <code>.env</code> if it doesn't exist yet</li>
+            <li>Creates a <code>.venv</code> in <code>backend/</code> and installs <code>requirements.txt</code></li>
+            <li>Runs <code>npm install</code> in <code>frontend/</code></li>
+            <li>Creates <code>backend/data/</code> for SQLite</li>
+            <li>Starts backend (<code>uvicorn --reload</code>) and frontend (<code>vite</code>) as background processes</li>
+            <li>Traps <code>INT</code>/<code>TERM</code>/<code>EXIT</code> signals to kill both processes on Ctrl+C</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ===== ENV ===== -->
+      <span id="env" class="section-id"></span>
+      <h2>Environment variables</h2>
+
+      <table>
+        <tr><th>Variable</th><th>Required</th><th>Purpose</th></tr>
+        <tr><td><code>OPENAI_API_KEY</code></td><td>One of these two</td><td>Powers OpenAI-provider agents</td></tr>
+        <tr><td><code>ANTHROPIC_API_KEY</code></td><td>One of these two</td><td>Powers Anthropic-provider agents</td></tr>
+        <tr><td><code>TELEGRAM_BOT_TOKEN</code></td><td>Optional</td><td>Enables Telegram channel; get from @BotFather</td></tr>
+        <tr><td><code>DATABASE_URL</code></td><td>Optional</td><td>Defaults to <code>sqlite+aiosqlite:///./data/platform.db</code></td></tr>
+        <tr><td><code>DEBUG</code></td><td>Optional</td><td>Enables SQLAlchemy query logging</td></tr>
+        <tr><td><code>SECRET_KEY</code></td><td>Optional</td><td>App secret (for future JWT auth)</td></tr>
+      </table>
+
+      <!-- ===== DESIGN DECISIONS ===== -->
+      <span id="design-decisions" class="section-id"></span>
+      <h2>Design decisions (interview talking points)</h2>
+
+      <h3>Why LangGraph over CrewAI or AutoGen?</h3>
+      <p>
+        CrewAI abstracts away the graph — you define roles and tasks but can't control how messages flow between agents or add conditional routing. AutoGen uses a chat-based abstraction that's great for conversational agents but harder to adapt to a configurable workflow platform where <em>users</em> draw the graph.
+      </p>
+      <p>
+        LangGraph exposes the execution graph as a first-class programmable object. You define nodes and edges explicitly, which maps naturally to a visual workflow builder. The <code>StateGraph</code> API lets us compile the user's JSON graph into a real execution graph at runtime — that's exactly what a platform needs.
+      </p>
+
+      <h3>Why compile the graph at execution time (not at save time)?</h3>
+      <p>
+        Compiled LangGraph objects are not serializable — they contain closures and async functions. Storing a compiled graph would require a complex serialization layer. Recompiling at execution time adds ~5ms overhead (trivial) and ensures the graph always reflects the latest agent configuration. If a user changes an agent's system prompt and re-runs, the new prompt is used immediately.
+      </p>
+
+      <h3>Why SQLite instead of Postgres?</h3>
+      <p>
+        The requirement is "runs fully local with a single setup command." SQLite needs zero external services. The async driver (<code>aiosqlite</code>) makes it compatible with FastAPI's async model. Switching to Postgres in production is one line: change the <code>DATABASE_URL</code>.
+      </p>
+
+      <h3>Why BackgroundTasks instead of Celery/Redis?</h3>
+      <p>
+        Celery adds 3 moving parts (broker, result backend, worker process). For a local demo where all requests are single-user, FastAPI's built-in <code>BackgroundTasks</code> is sufficient and simpler. The tradeoff: if the server restarts mid-execution, the task is lost. In production you'd use Celery + Redis + the same <code>executor.run()</code> function — the executor doesn't care where it's called from.
+      </p>
+
+      <h3>Why WebSocket instead of Server-Sent Events?</h3>
+      <p>
+        WebSocket allows bidirectional communication — we use it for ping/pong keepalives. SSE is simpler but unidirectional. The complexity difference is minimal; WebSocket gives more flexibility for future features (e.g., the frontend could send commands mid-execution for human-in-the-loop).
+      </p>
+
+      <!-- ===== TRADEOFFS ===== -->
+      <span id="tradeoffs" class="section-id"></span>
+      <h2>Known tradeoffs &amp; how to improve them</h2>
+
+      <table>
+        <tr><th>Area</th><th>Current implementation</th><th>Production improvement</th></tr>
+        <tr>
+          <td>Execution reliability</td>
+          <td>BackgroundTask — lost on server restart</td>
+          <td>Celery + Redis; or LangGraph's built-in checkpointer with Postgres</td>
+        </tr>
+        <tr>
+          <td>WebSocket events</td>
+          <td>In-memory broadcast — doesn't work across multiple server instances</td>
+          <td>Redis pub/sub as the event bus</td>
+        </tr>
+        <tr>
+          <td>Agent memory</td>
+          <td>Simple sliding window of raw messages in SQLite</td>
+          <td>Vector store (Qdrant, Pinecone) for semantic long-term memory</td>
+        </tr>
+        <tr>
+          <td>Authentication</td>
+          <td>None — single-user local demo</td>
+          <td>JWT auth middleware; per-user agent/workflow isolation</td>
+        </tr>
+        <tr>
+          <td>Cost tracking</td>
+          <td>Rough estimate (gpt-4o-mini rates hardcoded)</td>
+          <td>LangChain callbacks for exact per-model token counts and cost</td>
+        </tr>
+        <tr>
+          <td>Scheduling</td>
+          <td>Config stored on agent; not yet wired to APScheduler</td>
+          <td>On startup, register cron jobs for all agents with schedule_enabled=true</td>
+        </tr>
+      </table>
+
+      <!-- ===== EXTEND ===== -->
+      <span id="extend" class="section-id"></span>
+      <h2>How to extend</h2>
+
+      <h4>Add a new tool</h4>
+      <pre><code><span class="cm"># backend/app/runtime/tools.py</span>
+<span class="kw">@</span><span class="fn">tool</span>
+<span class="kw">def</span> <span class="fn">send_email</span>(to: str, subject: str, body: str) -> str:
+    <span class="str">"""Send an email. to: recipient, subject: subject line, body: email body."""</span>
+    <span class="cm"># ... implementation ...</span>
+    <span class="kw">return</span> <span class="str">"Email sent"</span>
+
+TOOL_REGISTRY[<span class="str">"send_email"</span>] = send_email
+TOOL_DESCRIPTIONS[<span class="str">"send_email"</span>] = <span class="str">"Send emails to recipients"</span></code></pre>
+      <p>That's it — the tool appears in the UI automatically via <code>GET /api/agents/tools</code>.</p>
+
+      <h4>Add a new messaging channel (e.g. Slack)</h4>
+      <ol>
+        <li>Create <code>backend/app/channels/slack_bot.py</code> — implement <code>start_slack_bot()</code></li>
+        <li>Call it from <code>main.py</code>'s lifespan</li>
+        <li>When a Slack message arrives, find agents with <code>channel == "slack"</code> and call <code>executor.run()</code></li>
+        <li>Add <code>"slack"</code> to the <code>CHANNELS</code> list in <code>AgentForm.tsx</code></li>
+      </ol>
+
+      <h4>Add a new workflow template</h4>
+      <p>Open <code>backend/app/core/seed.py</code>, create Agent and Workflow ORM objects with <code>is_template=True</code>, add them to the database in <code>seed_templates()</code>. Delete <code>backend/data/platform.db</code> and restart to see them.</p>
+
+      <div style="height: 60px;"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Highlight active nav item on scroll
+  const sections = document.querySelectorAll('.section-id');
+  const navItems = document.querySelectorAll('.nav-item');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navItems.forEach(n => {
+          n.classList.toggle('active', n.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
